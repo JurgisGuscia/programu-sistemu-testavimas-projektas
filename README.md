@@ -1,383 +1,141 @@
-# Lithuanian Events API
+# Lietuvos renginių API
 
-RESTful API server for scraping Lithuanian event data, saving new events to a MySQL database, and returning event information with HATEOAS links and weather forecast data.
+[![CI](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/workflows/ci.yml/badge.svg)](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/workflows/ci.yml)
 
-The project was created as a second-year web services assignment. The main goal was to demonstrate REST API design, database persistence, third-party API usage, HATEOAS, OpenAPI documentation, testing, and a simplified Agile workflow.
+REST API serveris, kuris nuskaito renginius iš `kaveikti.lt`, išsaugo naujus renginius duomenų bazėje ir pateikia juos su HATEOAS nuorodomis bei orų prognoze.
 
-## Project idea
+Programa sukurta antro kurso saityno paslaugų užduočiai, o šiame projekte papildyta testais, CI ir kokybės strategija ([QUALITY_STRATEGY.md](QUALITY_STRATEGY.md)).
 
-The server scrapes event links from `kaveikti.lt`. New events are saved to the database, while already existing events are skipped.
+## Komanda ir atsakomybės
 
-Users can request upcoming events through the API. Events can be filtered by location or type. When a user requests one specific event, the API also returns weather forecast data for the event location and date.
+| Narys | Grupė | Atsakomybės |
+|---|---|---|
+| Jurgis Guscia | PI24SN | Visas projektas: programos kūrimas, unit, API ir priėmimo testai, CI, dokumentacija |
 
-If coordinates for an event location already exist in the database, they are reused. If not, the server calls a geocoding API, saves the coordinates, and then uses them to request weather forecast data.
+## Pagrindinės funkcijos
 
-## Main features
+- Renginių nuskaitymas paleidus serverį ir vėliau kas 10 minučių, praleidžiant jau išsaugotus.
+- Būsimų renginių sąrašas su filtravimu pagal vietovę arba tipą.
+- Vieno renginio informacija su orų prognoze.
+- Patiktukų pridėjimas.
+- Vietovių koordinačių išsaugojimas, kad geokodavimo paslauga nebūtų kviečiama pakartotinai.
 
-* Scrapes event data from an external website.
-* Saves new events to a MySQL database.
-* Avoids saving duplicate events by checking event URLs.
-* Returns upcoming events only.
-* Supports filtering by location and event type.
-* Returns one event by ID.
-* Adds weather forecast data to detailed event responses.
-* Uses cached geolocation data to avoid unnecessary geocoding API calls.
-* Uses HATEOAS links in API responses.
-* Uses correct HTTP response codes.
-* Uses `Cache-Control` headers for cacheable GET responses.
-* Provides Swagger UI / OpenAPI documentation.
-* Includes automated Jest tests for models, repositories, services, and controllers.
+| Metodas | Adresas | Paskirtis |
+|---|---|---|
+| GET | `/events` | Būsimi renginiai (filtrai `?location=Vilnius`, `?type=Koncertai`) |
+| GET | `/events/{id}` | Vienas renginys su orų prognoze |
+| PATCH | `/events/{id}/like` | Padidinti patiktukų skaičių |
 
-## Technologies used
+API dokumentacija paleidus serverį: `http://localhost:3000/api-docs`.
 
-* Node.js
-* Express.js
-* MySQL
-* Cheerio
-* dotenv
-* Jest
-* Swagger UI
-* OpenAPI YAML
-* Positionstack API
-* Open-Meteo API
+## Aplinka ir įrankiai
 
-## Project structure
+| Įrankis | Versija |
+|---|---|
+| Node.js | 24.16.0 (CI naudoja 24) |
+| npm | 9.9.4 |
+| MariaDB (suderinama su MySQL) | 12.3.4 |
+| Express | 5.2.1 |
+| Jest | 30.4.2 |
+| Supertest | 7.3.2 |
+| Cucumber | 13.0.0 |
 
-```text
-src/
-  app.js
-  server.js
+Išorinės paslaugos: [Positionstack](https://positionstack.com/) (geokodavimas, reikia API rakto) ir [Open-Meteo](https://open-meteo.com/) (orų prognozė).
 
-  config/
-    db.js
-
-  controllers/
-    EventController.js
-
-  models/
-    Event.js
-    Geolocation.js
-    HateoasLink.js
-
-  repositories/
-    EventRepository.js
-    GeolocationRepository.js
-
-  routes/
-    events.routes.js
-
-  services/
-    EventScraperService.js
-    EventFilterService.js
-    GeocodingService.js
-    WeatherForecastService.js
-    WeatherForecastFormatterService.js
-
-docs/
-  openapi.yaml
-
-tests/
-  api/
-  unit/
-    controllers/
-    models/
-    repositories/
-    services/
-  acceptance/
-    events.feature
-    step_definitions/
-```
-
-## Installation
-
-Clone the repository:
+## Diegimas
 
 ```bash
-git clone <repository-url>
-cd <project-folder>
+git clone https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas.git
+cd programu-sistemu-testavimas-projektas
+npm ci
 ```
 
-Install dependencies:
+Testams paleisti to pakanka: duomenų bazės ir `.env` failo nereikia.
 
-```bash
-npm install
+## Programos paleidimas
+
+1. Duomenų bazėje sukurkite lenteles:
+
+```sql
+CREATE TABLE events (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  url TEXT NOT NULL,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  location VARCHAR(100) NOT NULL,
+  date DATE NOT NULL,
+  price VARCHAR(50) NOT NULL,
+  type VARCHAR(100) NOT NULL,
+  likes INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE geolocations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  location VARCHAR(200) NOT NULL,
+  latitude VARCHAR(100) NOT NULL,
+  longitude VARCHAR(100) NOT NULL
+);
 ```
 
-Create a `.env` file in the project root:
+2. Nukopijuokite `.env.example` į `.env` (`cp .env.example .env`) ir užpildykite:
 
 ```env
-PORT=3000
-
-DB_HOST=your_database_host
-DB_USER=your_database_user
-DB_PASSWORD=your_database_password
-DB_NAME=your_database_name
-
-GEOCODING_API_KEY=your_positionstack_api_key
+DB_HOST=
+DB_PORT=3306
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+GEOCODING_API_KEY=
 ```
 
-Start the project:
+3. Paleiskite serverį:
 
 ```bash
 npm start
 ```
 
-For development with automatic restart:
+## Testai
 
-```bash
-npm run dev
-```
+| Komanda | Ką paleidžia |
+|---|---|
+| `npm test` | Visus unit ir API testus |
+| `npm run test:unit` | Unit testus (`tests/unit`) |
+| `npm run test:api` | API testus (`tests/api`) |
+| `npm run test:coverage` | Visus unit ir API testus su padengimo ataskaita |
+| `npm run acceptance` | Cucumber priėmimo scenarijus (`tests/acceptance`) |
 
-Run tests:
+Padengimo ataskaita rodoma terminale, o HTML versija sukuriama faile `coverage/lcov-report/index.html`.
 
-```bash
-npm test
-```
+Priėmimo scenarijams reikia veikiančio serverio (`npm start` kitame terminale) ir tikros duomenų bazės. Jie naudoja renginį, kurio ID yra 115, ir padidina jo patiktukų skaičių.
 
-## API documentation
+## CI/CD
 
-Swagger UI is available at:
+GitHub Actions ([ci.yml](.github/workflows/ci.yml)) paleidžia visus unit ir API testus su padengimo matavimu kiekvieno `push` ir `pull request` metu. Vykdymas nepavyksta, jei krenta bent vienas testas arba padengimas nesiekia 70 %.
 
-```text
-http://localhost:3000/api-docs
-```
+**Sėkmingo vykdymo įrodymas:** [CI vykdymas Nr. 3](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/runs/52716641602). Naujausią būseną rodo ženklelis dokumento viršuje.
 
-The OpenAPI file is located at:
+Paskutinis vietinis matavimas (76 testai):
 
-```text
-docs/openapi.yaml
-```
+| Eilutės | Sakiniai | Šakos | Funkcijos |
+|---|---|---|---|
+| 80,13 % | 80,8 % | 89,83 % | 70,12 % |
 
-## API endpoints
-
-### Get upcoming events
-
-```http
-GET /events
-```
-
-Returns all upcoming events.
-
-Optional filters:
-
-```http
-GET /events?location=Vilnius
-GET /events?type=Koncertai
-```
-
-The response includes HATEOAS links for available filters. These filter links are generated dynamically from upcoming events in the database.
-
-### Get event by ID
-
-```http
-GET /events/{id}
-```
-
-Returns one event by ID. The response includes:
-
-* event details
-* HATEOAS links
-* weather forecast data for the event location and date
-
-Invalid ID returns `400 Bad Request`.
-
-Missing event returns `404 Not Found`.
-
-### Like event
-
-```http
-PATCH /events/{id}/like
-```
-
-Increases event like count by 1.
-
-Invalid ID returns `400 Bad Request`.
-
-Missing event returns `404 Not Found`.
-
-## Database tables
-
-### events
-
-Stores scraped event data.
-
-Main fields:
-
-* `id`
-* `url`
-* `title`
-* `content`
-* `location`
-* `date`
-* `price`
-* `type`
-* `likes`
-
-The `id` field is auto-incremented by MySQL.
-
-### geolocations
-
-Stores cached coordinates for locations.
-
-Main fields:
-
-* `id`
-* `location`
-* `latitude`
-* `longitude`
-
-This table is used to avoid calling the geocoding API repeatedly for the same location.
-
-## Scraping process
-
-When the server starts, it runs a scraping cycle. After that, scraping repeats every 10 minutes.
-
-Scraping flow:
-
-1. Scrape event URLs from `kaveikti.lt`.
-2. Check each URL against the database.
-3. Keep only URLs that are not saved yet.
-4. Scrape full event details from new event pages.
-5. Save new events to the database.
-6. Check if event location coordinates are already saved.
-7. If not, call the geocoding API and save coordinates.
-
-## Third-party APIs
-
-### Positionstack API
-
-Used for geocoding location names into latitude and longitude.
-
-Example use:
+## Projekto struktūra
 
 ```text
-Vilnius -> latitude, longitude
+src/
+  config/         duomenų bazės prisijungimas
+  controllers/    HTTP užklausų apdorojimas
+  models/         duomenų modeliai
+  repositories/   SQL užklausos
+  routes/         API maršrutai
+  services/       nuskaitymas, geokodavimas, orų prognozė
+  app.js          Express programa
+  server.js       serverio paleidimas
+tests/
+  unit/           unit testai
+  api/            API testai
+  acceptance/     Cucumber scenarijai
+docs/openapi.yaml OpenAPI aprašas
+.github/workflows/ci.yml
 ```
-
-The API is only called if the location is not already saved in the `geolocations` table.
-
-### Open-Meteo API
-
-Used for weather forecast data.
-
-The API receives latitude and longitude and returns hourly weather forecast data. The formatter service converts the raw response into a smaller output used in the event detail response.
-
-## REST and HATEOAS
-
-The API follows REST-style resource design:
-
-```text
-GET /events
-GET /events/{id}
-PATCH /events/{id}/like
-```
-
-The API includes HATEOAS links so the client can discover possible next actions from responses.
-
-Examples of links:
-
-* get all events
-* get event details
-* like event
-* filter events by location
-* filter events by type
-
-The available filter links are generated dynamically. If a location or type is not listed in the response, there are no upcoming events for that filter.
-
-## Cacheability
-
-The API uses `Cache-Control` headers.
-
-Event list responses can be cached for 1 hour:
-
-```http
-Cache-Control: public, max-age=3600
-```
-
-Event detail responses can be cached for 24 hours:
-
-```http
-Cache-Control: public, max-age=86400
-```
-
-This is used because event details and weather forecast data do not need to be fetched again on every request.
-
-The like endpoint is not cacheable because it changes server state:
-
-```http
-Cache-Control: no-store
-```
-
-## Statelessness
-
-The API is stateless. It does not store user sessions on the server. Each request contains all information needed to process it.
-
-## Testing
-
-The project uses Jest for automated tests.
-
-Current test coverage includes:
-
-* models
-* repositories
-* services
-* controllers
-
-External dependencies such as the database and third-party APIs are mocked in tests. This makes the tests repeatable and independent from live services.
-
-Run tests:
-
-```bash
-npm test
-```
-
-Run unit tests only:
-
-```bash
-npm run test:unit
-```
-
-Run API tests only (`tests/api`, the database and weather service are mocked):
-
-```bash
-npm run test:api
-```
-
-Run all tests with a coverage report (saved to `coverage/`):
-
-```bash
-npm run test:coverage
-```
-
-GitHub Actions (`.github/workflows/ci.yml`) runs the same command on every push and pull request. The run fails if any test fails or if statement, branch, function or line coverage drops below 70%.
-
-Cucumber acceptance scenarios are in `tests/acceptance`. They need a running server with a real database (`npm start` in another terminal):
-
-```bash
-npm run acceptance
-```
-
-## Agile workflow
-
-This project was completed individually, but a simplified Agile/Kanban-style workflow was used.
-
-The work was split into task cards, such as:
-
-* initial project setup
-* environment variables
-* database connection
-* scraper service
-* repositories
-* controllers
-* HATEOAS links
-* Swagger/OpenAPI documentation
-* tests
-
-Tasks were moved through the board as they were planned, implemented, tested, and completed.
-
-GitHub branches and pull requests were used to simulate a team workflow. After the initial project setup, larger features were implemented in separate branches and merged into `main` through pull requests.
-
-## Scope decisions
-
-Some possible features were considered but not implemented in this version.
-For example, saved events, user accounts, and reminder notifications were left outside the current scope. These features would require authentication, user-specific data, and additional database tables. The current project focuses on RESTful event discovery, scraping, database persistence, HATEOAS, third-party APIs, and testing.

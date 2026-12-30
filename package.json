@@ -1,9 +1,9 @@
 {
   "name": "4_praktinis",
   "version": "1.0.0",
-  "description": "",
+  "description": "Lietuvos renginių REST API",
   "type": "module",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
@@ -14,7 +14,7 @@
     "acceptance": "cucumber-js tests/acceptance/events.feature --import tests/acceptance/step_definitions/*.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Jurgis Guscia",
   "license": "ISC",
   "jest": {
     "collectCoverageFrom": [
