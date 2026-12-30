@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import GeocodingService from '../../src/services/GeocodingService.js';
+import GeocodingService from '../../../src/services/GeocodingService.js';
 
 describe('GeocodingService', () => {
   beforeEach(() => {

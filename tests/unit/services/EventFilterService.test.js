@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import EventFilterService from '../../src/services/EventFilterService.js';
+import EventFilterService from '../../../src/services/EventFilterService.js';
 
 describe('EventFilterService', () => {
   test('returns only URLs that do not exist in database', async () => {

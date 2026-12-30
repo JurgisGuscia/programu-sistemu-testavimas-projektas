@@ -1,4 +1,4 @@
-import Geolocation from '../../src/models/Geolocation.js';
+import Geolocation from '../../../src/models/Geolocation.js';
 
 describe('Geolocation model', () => {
   test('creates Geolocation from database row', () => {

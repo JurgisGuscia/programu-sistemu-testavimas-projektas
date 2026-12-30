@@ -133,11 +133,13 @@ export default class EventController {
       }
       //get event location coordinates
       const eventLocation = await this.#GeolocationRepository.findByLocation(event.location);
-      //call weather forecast on given coordinates
-      const weatherForecast = await this.#weatherForecastService.getWeatherForecast(
-        eventLocation.latitude,
-        eventLocation.longitude,
-      );
+      //call weather forecast on given coordinates, the location may not have been geocoded
+      const weatherForecast = eventLocation
+        ? await this.#weatherForecastService.getWeatherForecast(
+            eventLocation.latitude,
+            eventLocation.longitude,
+          )
+        : null;
       //format weather forcast for output
       const formattedWeatherForecast = this.#weatherForecastFormatterService.format(
         weatherForecast,

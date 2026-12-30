@@ -77,10 +77,15 @@ docs/
   openapi.yaml
 
 tests/
-  controllers/
-  models/
-  repositories/
-  services/
+  api/
+  unit/
+    controllers/
+    models/
+    repositories/
+    services/
+  acceptance/
+    events.feature
+    step_definitions/
 ```
 
 ## Installation
@@ -324,6 +329,32 @@ Run tests:
 
 ```bash
 npm test
+```
+
+Run unit tests only:
+
+```bash
+npm run test:unit
+```
+
+Run API tests only (`tests/api`, the database and weather service are mocked):
+
+```bash
+npm run test:api
+```
+
+Run all tests with a coverage report (saved to `coverage/`):
+
+```bash
+npm run test:coverage
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the same command on every push and pull request. The run fails if any test fails or if statement, branch, function or line coverage drops below 70%.
+
+Cucumber acceptance scenarios are in `tests/acceptance`. They need a running server with a real database (`npm start` in another terminal):
+
+```bash
+npm run acceptance
 ```
 
 ## Agile workflow

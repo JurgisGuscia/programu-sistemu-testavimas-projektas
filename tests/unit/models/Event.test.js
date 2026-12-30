@@ -1,4 +1,4 @@
-import Event from '../../src/models/Event.js';
+import Event from '../../../src/models/Event.js';
 
 describe('Event model', () => {
   test('creates Event from database row', () => {

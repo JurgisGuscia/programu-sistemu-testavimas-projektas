@@ -29,14 +29,14 @@ export default class ScraperService {
    * @returns {string[]} List of full event URLs.
    */
   extractEventLinks(parsedHtml) {
-    const events = [];
-    parsedHtml('.block.event-block').each((index, element) => {
-      const link = parsedHtml(element).find('a').attr('href');
+    const events = new Set();
+    parsedHtml('a.event-card__title-link').each((index, element) => {
+      const link = parsedHtml(element).attr('href');
       if (link) {
-        events.push('https://www.kaveikti.lt' + link);
+        events.add(new URL(link, 'https://www.kaveikti.lt').href);
       }
     });
-    return events;
+    return [...events];
   }
   /**
    * Scrapes a single event page and creates an Event model from the extracted data.
@@ -49,27 +49,57 @@ export default class ScraperService {
       const response = await fetch(url);
       const html = await response.text();
       const parsedHtml = cheerio.load(html);
-      const endDate = new Date(parsedHtml('meta[itemprop="endDate"]').attr('content'));
+      const data = JSON.parse(parsedHtml('script[type="application/ld+json"]').first().text());
 
-      const title = parsedHtml('h1[itemprop="name"]').text().trim();
-      const content = parsedHtml('[itemprop="description"] p')
-        .map((index, element) => parsedHtml(element).text().trim())
-        .get()
-        .join('\n\n');
-      const location = parsedHtml('meta[itemprop="addressLocality"]').attr('content');
-      const date = new Date(parsedHtml('meta[itemprop="startDate"]').attr('content'));
-      const price =
-        parsedHtml('meta[itemprop="Price"]').attr('content') ||
-        parsedHtml('meta[itemprop="lowPrice"]').attr('content') ||
-        parsedHtml('meta[itemprop="highPrice"]').attr('content') ||
-        0;
+      const title = data.name?.trim();
+      const location = data.location?.address?.addressLocality;
+      const date = new Date(data.startDate);
+      // The first detail is the category with a city, e.g. "Koncertai Kaune"
+      const type = parsedHtml('.event-details .event-detail__value')
+        .first()
+        .text()
+        .trim()
+        .split(' ')[0];
 
-      const type = parsedHtml('.details-wrap a').attr('title').split(' ')[0];
-      const event = new Event(null, url, title, content, location, date, price, type);
-      return event;
+      // All of these are required by the database
+      if (!title || !location || !type || Number.isNaN(date.getTime())) {
+        console.error('Missing event data:', url);
+        return null;
+      }
+
+      // The price may be a range such as "45.00 - 75.00 €", the lowest value is stored
+      const priceText = parsedHtml('.event-ticket__price').first().text();
+      const price = priceText.match(/\d+(\.\d+)?/)?.[0] ?? 0;
+
+      return new Event(
+        null,
+        url,
+        title,
+        this.extractDescription(parsedHtml),
+        location,
+        date,
+        price,
+        type,
+      );
     } catch (error) {
       console.error('Error fetching event details:', error);
       return null;
     }
+  }
+  /**
+   * Extracts the event description, which uses either paragraphs or line breaks.
+   *
+   * @param {Function} parsedHtml Cheerio parser loaded with an event page.
+   * @returns {string} Description text.
+   */
+  extractDescription(parsedHtml) {
+    const description = parsedHtml('.event-description__content');
+    description.find('br').replaceWith('\n');
+    const paragraphs = description
+      .find('p')
+      .map((index, element) => parsedHtml(element).text().trim())
+      .get()
+      .filter(Boolean);
+    return paragraphs.length ? paragraphs.join('\n\n') : description.text().trim();
   }
 }

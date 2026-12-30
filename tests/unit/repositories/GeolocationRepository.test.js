@@ -2,14 +2,14 @@ import { jest } from '@jest/globals';
 
 const mockExecute = jest.fn();
 
-jest.unstable_mockModule('../../src/config/db.js', () => ({
+jest.unstable_mockModule('../../../src/config/db.js', () => ({
   default: {
     execute: mockExecute,
   },
 }));
 
 const { default: GeolocationRepository } =
-  await import('../../src/repositories/GeolocationRepository.js');
+  await import('../../../src/repositories/GeolocationRepository.js');
 
 describe('GeolocationRepository', () => {
   let repository;

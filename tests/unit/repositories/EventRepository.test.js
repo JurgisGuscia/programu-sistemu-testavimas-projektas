@@ -2,13 +2,13 @@ import { jest } from '@jest/globals';
 
 const mockExecute = jest.fn();
 
-jest.unstable_mockModule('../../src/config/db.js', () => ({
+jest.unstable_mockModule('../../../src/config/db.js', () => ({
   default: {
     execute: mockExecute,
   },
 }));
 
-const { default: EventRepository } = await import('../../src/repositories/EventRepository.js');
+const { default: EventRepository } = await import('../../../src/repositories/EventRepository.js');
 
 describe('EventRepository', () => {
   let repository;

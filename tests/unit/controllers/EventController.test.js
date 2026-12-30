@@ -11,7 +11,7 @@ const mockFindGeolocationByLocation = jest.fn();
 const mockGetWeatherForecast = jest.fn();
 const mockFormatWeather = jest.fn();
 
-jest.unstable_mockModule('../../src/repositories/EventRepository.js', () => ({
+jest.unstable_mockModule('../../../src/repositories/EventRepository.js', () => ({
   default: jest.fn().mockImplementation(() => ({
     findAll: mockFindAll,
     findByLocation: mockFindByLocation,
@@ -23,30 +23,31 @@ jest.unstable_mockModule('../../src/repositories/EventRepository.js', () => ({
   })),
 }));
 
-jest.unstable_mockModule('../../src/repositories/GeolocationRepository.js', () => ({
+jest.unstable_mockModule('../../../src/repositories/GeolocationRepository.js', () => ({
   default: jest.fn().mockImplementation(() => ({
     findByLocation: mockFindGeolocationByLocation,
   })),
 }));
 
-jest.unstable_mockModule('../../src/services/WeatherForecastService.js', () => ({
+jest.unstable_mockModule('../../../src/services/WeatherForecastService.js', () => ({
   default: jest.fn().mockImplementation(() => ({
     getWeatherForecast: mockGetWeatherForecast,
   })),
 }));
 
-jest.unstable_mockModule('../../src/services/WeatherForecastFormatterService.js', () => ({
+jest.unstable_mockModule('../../../src/services/WeatherForecastFormatterService.js', () => ({
   default: jest.fn().mockImplementation(() => ({
     format: mockFormatWeather,
   })),
 }));
 
-const { default: EventController } = await import('../../src/controllers/EventController.js');
+const { default: EventController } = await import('../../../src/controllers/EventController.js');
 
 function createMockResponse() {
   const res = {};
 
   res.status = jest.fn().mockReturnValue(res);
+  res.set = jest.fn().mockReturnValue(res);
   res.json = jest.fn().mockReturnValue(res);
 
   return res;
