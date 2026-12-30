@@ -112,7 +112,14 @@ Priėmimo scenarijams reikia veikiančio serverio (`npm start` kitame terminale)
 
 GitHub Actions ([ci.yml](.github/workflows/ci.yml)) paleidžia visus unit ir API testus su padengimo matavimu kiekvieno `push` ir `pull request` metu. Vykdymas nepavyksta, jei krenta bent vienas testas arba padengimas nesiekia 70 %.
 
-**Sėkmingo vykdymo įrodymas:** [CI vykdymas Nr. 3](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/runs/52716641602). Naujausią būseną rodo ženklelis dokumento viršuje.
+**Sėkmingo vykdymo įrodymas:** [CI vykdymas Nr. 5](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/runs/52717672543). Naujausią būseną rodo ženklelis dokumento viršuje.
+
+**Nesėkmingo vykdymo pavyzdžiai:**
+
+| Šaka | Kas pakeista | Rezultatas |
+|---|---|---|
+| [demo/failing-test](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/runs/52717785296) | Neegzistuojančiam renginiui grąžinamas 200 vietoje 404 | Krenta 2 testai |
+| [demo/low-coverage](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/runs/52717765210) | Pridėtas kodas be testų | Testai praeina, bet funkcijų padengimas 67,5 % |
 
 Paskutinis vietinis matavimas (79 testai):
 
