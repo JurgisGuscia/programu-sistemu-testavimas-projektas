@@ -65,7 +65,7 @@ Kritiškiausios dalys pasirinktos pagal gedimo tikimybę ir poveikį naudotojui.
 | Lygis | Įrankis | Kiekis | Vykdoma CI | Paskirtis |
 |---|---|---|---|---|
 | Unit | Jest | 60 testų | Taip | Atskirų klasių logika |
-| API | Jest + Supertest | 16 testų | Taip | HTTP kodai, atsakymų struktūra, antraštės, klaidos |
+| API | Jest + Supertest | 19 testų | Taip | HTTP kodai, atsakymų struktūra, antraštės, klaidos |
 | Priėmimo (E2E) | Cucumber | 8 scenarijai | Ne | Veikiančios sistemos elgsena iš naudotojo pusės |
 
 - **Unit testai** sudaro piramidės pagrindą: greiti ir nepriklausomi nuo tinklo bei duomenų bazės.

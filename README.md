@@ -114,7 +114,7 @@ GitHub Actions ([ci.yml](.github/workflows/ci.yml)) paleidžia visus unit ir API
 
 **Sėkmingo vykdymo įrodymas:** [CI vykdymas Nr. 3](https://github.com/JurgisGuscia/programu-sistemu-testavimas-projektas/actions/runs/52716641602). Naujausią būseną rodo ženklelis dokumento viršuje.
 
-Paskutinis vietinis matavimas (76 testai):
+Paskutinis vietinis matavimas (79 testai):
 
 | Eilutės | Sakiniai | Šakos | Funkcijos |
 |---|---|---|---|

@@ -165,8 +165,8 @@ describe('Events API', () => {
       ]);
     });
 
-    test('returns 400 for an invalid id', async () => {
-      const res = await request(app).patch('/events/abc/like');
+    test.each(['0', '-1', '1.5', 'abc'])('returns 400 for the invalid id "%s"', async (id) => {
+      const res = await request(app).patch(`/events/${id}/like`);
 
       expect(res.status).toBe(400);
       expect(mockExecute).not.toHaveBeenCalled();
