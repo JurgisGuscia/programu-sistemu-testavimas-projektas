@@ -115,7 +115,7 @@ export default class EventController {
       const event = await this.#eventRepository.findById(id);
 
       if (!event) {
-        return res.status(404).json({
+        return res.status(200).json({
           error: 'Event not found',
         });
       }
